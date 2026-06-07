@@ -1,0 +1,10 @@
+# Cloudflare Pages headers
+# Immutable, content-hashed build assets — cache aggressively.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Sensible security defaults for a static site.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY

@@ -1,0 +1,47 @@
+---
+import { SITE } from '@/consts';
+
+interface Props {
+  /** Show the wordmark next to the mark. */
+  withText?: boolean;
+  /** Pixel size of the square mark. */
+  size?: number;
+  class?: string;
+}
+
+const { withText = true, size = 28, class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2', className]}>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect width="32" height="32" rx="8" class="fill-accent-500" />
+    <path
+      d="M9 11l5 5-5 5"
+      stroke="#fff"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+    <line
+      x1="16.5"
+      y1="22"
+      x2="23"
+      y2="22"
+      stroke="#fff"
+      stroke-width="2.6"
+      stroke-linecap="round"></line>
+  </svg>
+  {
+    withText && (
+      <span class="font-mono text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        {SITE.name}
+      </span>
+    )
+  }
+</span>

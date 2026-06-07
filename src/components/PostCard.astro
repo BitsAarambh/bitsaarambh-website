@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate, tagSlug } from '@/lib/utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags, heroImage } = post.data;
+const href = `/blog/${post.id}/`;
+---
+
+<article
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-all hover:border-accent-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-accent-600"
+>
+  {
+    heroImage && (
+      <div class="aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+        <Image
+          src={heroImage}
+          alt=""
+          width={640}
+          height={360}
+          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-5">
+    <time
+      datetime={isoDate(pubDate)}
+      class="text-xs font-medium text-zinc-400"
+    >
+      {formatDate(pubDate)}
+    </time>
+    <h3
+      class="mt-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+    >
+      <a href={href} class="after:absolute after:inset-0">
+        {title}
+      </a>
+    </h3>
+    <p class="mt-2 line-clamp-3 flex-1 text-sm text-zinc-600 dark:text-zinc-400">
+      {description}
+    </p>
+    {
+      tags.length > 0 && (
+        <ul class="relative z-10 mt-4 flex flex-wrap gap-2">
+          {tags.slice(0, 3).map((tag) => (
+            <li>
+              <a
+                href={`/blog/tag/${tagSlug(tag)}/`}
+                class="inline-block rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 hover:bg-accent-100 hover:text-accent-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-accent-900/40 dark:hover:text-accent-300"
+              >
+                {tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

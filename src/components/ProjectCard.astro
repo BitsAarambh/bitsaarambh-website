@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import TechIcon from './TechIcon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, client, summary, stack, heroImage } = project.data;
+const href = `/work/${project.id}/`;
+---
+
+<article
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-all hover:border-accent-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-accent-600"
+>
+  {
+    heroImage && (
+      <div class="aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+        <Image
+          src={heroImage}
+          alt=""
+          width={640}
+          height={360}
+          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-5">
+    {
+      client && (
+        <span class="text-xs font-medium tracking-wide text-accent-700 uppercase dark:text-accent-400">
+          {client}
+        </span>
+      )
+    }
+    <h3
+      class="mt-1 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+    >
+      <a href={href} class="after:absolute after:inset-0">
+        {title}
+      </a>
+    </h3>
+    <p class="mt-2 line-clamp-3 flex-1 text-sm text-zinc-600 dark:text-zinc-400">
+      {summary}
+    </p>
+    {
+      stack.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-1.5">
+          {stack.slice(0, 4).map((tech) => (
+            <li class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-2 py-0.5 font-mono text-[11px] text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+              <TechIcon name={tech} />
+              {tech}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

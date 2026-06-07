@@ -1,0 +1,107 @@
+---
+// Client-side Unix timestamp <-> date converter. Nothing leaves the browser.
+---
+
+<div
+  id="timestamp"
+  data-ts-tool
+  class="scroll-mt-24 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40"
+>
+  <div class="flex items-center justify-between gap-4">
+    <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+      Unix Timestamp Converter
+    </h2>
+    <span
+      class="rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-medium text-accent-700 dark:bg-accent-900/40 dark:text-accent-300"
+    >
+      Runs locally
+    </span>
+  </div>
+  <p class="mt-1 text-sm text-zinc-500">
+    Convert between epoch seconds/milliseconds and a human-readable date.
+  </p>
+
+  <p class="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+    Current epoch: <code class="font-mono text-accent-700 dark:text-accent-300" data-ts-now>—</code>
+  </p>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="ts-epoch" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Epoch → date</label>
+      <input
+        id="ts-epoch"
+        type="text"
+        inputmode="numeric"
+        placeholder="e.g. 1717689600"
+        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      />
+      <div class="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+        <p>Local: <span class="font-mono" data-ts-local>—</span></p>
+        <p>UTC: <span class="font-mono" data-ts-utc>—</span></p>
+      </div>
+    </div>
+
+    <div>
+      <label for="ts-date" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Date → epoch</label>
+      <input
+        id="ts-date"
+        type="datetime-local"
+        step="1"
+        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      />
+      <div class="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+        <p>Seconds: <span class="font-mono" data-ts-seconds>—</span></p>
+        <p>Milliseconds: <span class="font-mono" data-ts-millis>—</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ts-tool]');
+  if (root) {
+    const nowEl = root.querySelector<HTMLElement>('[data-ts-now]')!;
+    const epochInput = root.querySelector<HTMLInputElement>('#ts-epoch')!;
+    const localEl = root.querySelector<HTMLElement>('[data-ts-local]')!;
+    const utcEl = root.querySelector<HTMLElement>('[data-ts-utc]')!;
+    const dateInput = root.querySelector<HTMLInputElement>('#ts-date')!;
+    const secEl = root.querySelector<HTMLElement>('[data-ts-seconds]')!;
+    const msEl = root.querySelector<HTMLElement>('[data-ts-millis]')!;
+
+    // Live current epoch.
+    const tick = () => (nowEl.textContent = String(Math.floor(Date.now() / 1000)));
+    tick();
+    setInterval(tick, 1000);
+
+    epochInput.addEventListener('input', () => {
+      const raw = epochInput.value.trim();
+      if (!raw || !/^\d+$/.test(raw)) {
+        localEl.textContent = utcEl.textContent = '—';
+        return;
+      }
+      // Heuristic: 13+ digits = milliseconds, otherwise seconds.
+      const ms = raw.length >= 13 ? Number(raw) : Number(raw) * 1000;
+      const d = new Date(ms);
+      if (Number.isNaN(d.getTime())) {
+        localEl.textContent = utcEl.textContent = 'Invalid';
+        return;
+      }
+      localEl.textContent = d.toString();
+      utcEl.textContent = d.toUTCString();
+    });
+
+    dateInput.addEventListener('input', () => {
+      if (!dateInput.value) {
+        secEl.textContent = msEl.textContent = '—';
+        return;
+      }
+      const ms = new Date(dateInput.value).getTime();
+      if (Number.isNaN(ms)) {
+        secEl.textContent = msEl.textContent = 'Invalid';
+        return;
+      }
+      secEl.textContent = String(Math.floor(ms / 1000));
+      msEl.textContent = String(ms);
+    });
+  }
+</script>

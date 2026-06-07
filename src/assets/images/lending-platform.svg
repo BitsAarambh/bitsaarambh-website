@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Commerce Bank Lending Platform">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#064e3b"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <g transform="translate(64,60)">
+    <path d="M0 8l14 14-14 14" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+    <line x1="20" y1="44" x2="44" y2="44" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.95"/>
+    <text x="62" y="40" font-family="monospace" font-size="26" font-weight="700" fill="#ffffff" fill-opacity="0.9">BitsAarambh</text>
+  </g>
+  <g font-family="sans-serif" fill="#ffffff">
+    <text x="64" y="360" font-size="64" font-weight="800">Lending Platform</text>
+    <text x="64" y="416" font-size="28" fill-opacity="0.8" font-family="monospace">Apache Camel · Spring Boot · secure SFTP file processing</text>
+  </g>
+</svg>

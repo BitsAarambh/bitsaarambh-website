@@ -1,0 +1,85 @@
+---
+import { SITE, AUTHOR } from '@/consts';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Canonical path or absolute URL. Defaults to the current page URL. */
+  canonical?: string;
+  /** Path/URL to a social share image. */
+  image?: string;
+  /** og:type — 'website' for pages, 'article' for posts. */
+  type?: 'website' | 'article';
+  /** Hide from search engines (e.g. draft previews). */
+  noindex?: boolean;
+  /** JSON-LD structured data objects to embed. */
+  jsonLd?: Record<string, unknown>[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonical,
+  image = SITE.defaultOgImage,
+  type = 'website',
+  noindex = false,
+  jsonLd = [],
+  publishedTime,
+  modifiedTime,
+  tags = [],
+} = Astro.props;
+
+const canonicalURL = new URL(
+  canonical ?? Astro.url.pathname,
+  Astro.site ?? SITE.url
+);
+const imageURL = new URL(image, Astro.site ?? SITE.url);
+const fullTitle =
+  title === SITE.name ? title : `${title} · ${SITE.name}`;
+---
+
+<!-- Primary meta -->
+<title>{fullTitle}</title>
+<meta name="title" content={fullTitle} />
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+{type === 'article' && publishedTime && (
+  <meta property="article:published_time" content={publishedTime} />
+)}
+{type === 'article' && modifiedTime && (
+  <meta property="article:modified_time" content={modifiedTime} />
+)}
+{type === 'article' &&
+  tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:creator" content={AUTHOR.twitter} />
+
+<!-- JSON-LD structured data -->
+{
+  jsonLd.map((schema) => (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(schema)}
+    />
+  ))
+}

@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import { breadcrumbSchema } from '@/lib/jsonld';
+import { formatMonthYear } from '@/lib/utils';
+
+const now = Date.now();
+
+const certs = (await getCollection('certifications')).sort(
+  (a, b) => b.data.issueDate.valueOf() - a.data.issueDate.valueOf()
+);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Certifications', path: '/certifications/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Certifications"
+  description="Professional certifications in cloud, Kubernetes, and Java held by BitsAarambh."
+  canonical="/certifications"
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Credentials"
+    title="Certifications"
+    description="Verified credentials. Click through to confirm any of them."
+  />
+  <section class="mx-auto max-w-3xl px-4 pb-12 sm:px-6">
+    <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+      {
+        certs.map((cert) => (
+          <li class="flex items-center gap-4 py-5">
+            {cert.data.logo ? (
+              <Image
+                src={cert.data.logo}
+                alt={`${cert.data.issuer} logo`}
+                width={48}
+                height={48}
+                class="h-12 w-12 shrink-0 rounded-md object-contain"
+              />
+            ) : (
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-accent-100 font-mono text-sm font-bold text-accent-700 dark:bg-accent-900/40 dark:text-accent-300"
+                aria-hidden="true"
+              >
+                {cert.data.issuer.slice(0, 2).toUpperCase()}
+              </div>
+            )}
+            <div class="min-w-0 flex-1">
+              <h2 class="font-semibold text-zinc-900 dark:text-zinc-50">
+                {cert.data.name}
+              </h2>
+              <p class="text-sm text-zinc-500">
+                {cert.data.issuer} · Issued {formatMonthYear(cert.data.issueDate)}
+                {cert.data.expiryDate && (
+                  <>
+                    {' · '}
+                    {cert.data.expiryDate.valueOf() < now ? (
+                      <span class="text-red-600 dark:text-red-400">
+                        Expired {formatMonthYear(cert.data.expiryDate)}
+                      </span>
+                    ) : (
+                      <>Expires {formatMonthYear(cert.data.expiryDate)}</>
+                    )}
+                  </>
+                )}
+                {cert.data.credentialId && (
+                  <span class="font-mono"> · {cert.data.credentialId}</span>
+                )}
+              </p>
+            </div>
+            {cert.data.credentialUrl && (
+              <a
+                href={cert.data.credentialUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+                class="shrink-0 text-sm font-medium text-accent-700 hover:underline dark:text-accent-400"
+              >
+                Verify →
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

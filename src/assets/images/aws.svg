@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96" role="img" aria-label="Amazon Web Services">
+  <text x="80" y="50" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#232F3E">aws</text>
+  <path d="M30 70c16 9 38 13 60 13s44-4 60-13" fill="none" stroke="#FF9900" stroke-width="6" stroke-linecap="round"/>
+  <path d="M122 64l8 6-9 5z" fill="#FF9900"/>
+</svg>

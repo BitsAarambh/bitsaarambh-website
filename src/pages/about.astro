@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import { breadcrumbSchema } from '@/lib/jsonld';
+import { SERVICES, AUTHOR } from '@/consts';
+import portrait from '@/assets/images/dhiraj-pandit.png';
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="About"
+  description="About BitsAarambh — a senior software engineer offering contract development across Java/Spring Boot, cloud, DevOps, and full-stack delivery."
+  canonical="/about"
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="About"
+    title="Senior engineering, available on contract"
+  />
+  <section class="mx-auto max-w-3xl px-4 pb-12 sm:px-6">
+    <div
+      class="mb-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+    >
+      <Image
+        src={portrait}
+        alt="Dhiraj Pandit"
+        width={320}
+        height={320}
+        class="h-32 w-32 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-zinc-200 sm:h-36 sm:w-36 dark:ring-zinc-800"
+        loading="eager"
+      />
+      <div>
+        <p class="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          Dhiraj Pandit
+        </p>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">
+          {AUTHOR.jobTitle} · {AUTHOR.location}
+        </p>
+        <div class="mt-3 flex flex-wrap gap-3 text-sm">
+          <a
+            href={AUTHOR.social.linkedin}
+            rel="me noopener"
+            target="_blank"
+            class="font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >LinkedIn</a
+          >
+          <a
+            href={AUTHOR.social.github}
+            rel="me noopener"
+            target="_blank"
+            class="font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >GitHub</a
+          >
+          <a
+            href={AUTHOR.social.x}
+            rel="me noopener"
+            target="_blank"
+            class="font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >X</a
+          >
+          <a
+            href={`mailto:${AUTHOR.email}`}
+            class="font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >Email</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="prose-custom">
+      <p>
+        I'm <strong>Dhiraj Pandit</strong>, a senior software engineer based in
+        Pune, India, with <strong>10 years</strong> of experience designing,
+        building, integrating, and supporting enterprise applications across
+        banking, insurance, logistics, and SaaS. <strong>BitsAarambh</strong> is
+        my independent software-development and contracting practice.
+      </p>
+
+      <p>
+        My core is backend engineering in <strong>Java</strong> and
+        <strong>Spring Boot</strong> — microservices, secure APIs, and
+        integration-heavy systems. I work hands-on with Apache Camel for
+        file-based and API integrations, Keycloak for access control, and AWS
+        serverless services for event-driven workloads. Lately a lot of my work
+        is platform modernization: moving systems toward microservices and
+        orchestrating them with Nomad, Podman, Consul, and Puppet.
+      </p>
+
+      <h2>Where I've worked</h2>
+      <ul>
+        <li>
+          <strong>Senior Software Engineer — Qloudx</strong> (Feb 2023 –
+          present). Lending-platform modernization and microservices work for
+          banking and product clients, using Apache Camel, Spring Boot, Spring
+          Security, and Nomad/Podman/Consul/Puppet-based platform setup.
+        </li>
+        <li>
+          <strong>Senior Software Engineer — PureSoftware</strong> (Jun 2021 –
+          Feb 2023). Backend for digital banking — loan journeys, card
+          management, and payments — integrating core-banking APIs with Java,
+          Backbase, and Keycloak.
+        </li>
+        <li>
+          <strong>Analyst — Principal Global Services</strong> (Jan 2019 – Jun
+          2021). AWS-based, event-driven enterprise integration using Lambda,
+          API Gateway, SNS, SQS, and infrastructure-as-code.
+        </li>
+        <li>
+          <strong>Earlier</strong> — Java application development and DevOps roles
+          at Scan-IT Solution and Veritas Technologies (2016 – 2018).
+        </li>
+      </ul>
+
+      <h2>How I work</h2>
+      <p>
+        I take ownership of a problem and ship it. My strengths are production
+        support, API and cloud integration, and backend development — with the
+        stakeholder collaboration to keep delivery aligned with the business.
+      </p>
+
+      <h2>What I help with</h2>
+      <ul>
+        {SERVICES.map((s) => (
+          <li>
+            <strong>{s.title}.</strong> {s.description}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Education & credentials</h2>
+      <p>
+        Master of Computer Application, Indira Institute of Management, Pune
+        (2016). AWS Certified Developer – Associate. See the
+        <a href="/certifications">certifications page</a> for details.
+      </p>
+
+      <h2>Let's talk</h2>
+      <p>
+        If you have a project that needs a senior pair of hands, I'd like to
+        hear about it. The best way to reach me is the
+        <a href="/contact">contact page</a> or email at{' '}
+        <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,115 @@
+---
+import {
+  siSpring,
+  siSpringboot,
+  siSpringsecurity,
+  siMysql,
+  siNomad,
+  siPodman,
+  siConsul,
+  siPuppet,
+  siKeycloak,
+  siHubspot,
+  siRedis,
+  siDocker,
+  siKubernetes,
+  siApachemaven,
+  siGit,
+} from 'simple-icons';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 14, class: className } = Astro.props;
+
+// Wrap a simple-icons path as renderable inner SVG (filled silhouette).
+const filled = (icon: { path: string }) => `<path d="${icon.path}"/>`;
+
+// Hand-drawn line glyphs (currentColor) for marks not in simple-icons.
+const COFFEE =
+  '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z"/><path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.6 1 .6 2 0 3M11.5 2.5c-.6 1 .6 2 0 3"/></g>';
+const DB =
+  '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>';
+const LAMBDA =
+  '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 19 11 6h1l6 13M9.5 10 8 6.5"/>';
+const CLOUD =
+  '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 18h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8 9.5 4 4 0 0 0 7 18Z"/>';
+const NODES =
+  '<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path stroke-linecap="round" d="M8 8l8 8"/></g>';
+const CUBES =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></g>';
+const BRACES =
+  '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 4C6 4 7 11 4 12c3 1 2 8 5 8M15 4c3 0 2 7 5 8-3 1-2 8-5 8"/>';
+
+// Map a normalized tech name -> inner SVG markup.
+const ICONS: Record<string, string> = {
+  spring: filled(siSpring),
+  springboot: filled(siSpringboot),
+  springsecurity: filled(siSpringsecurity),
+  springjpa: filled(siSpring),
+  mysql: filled(siMysql),
+  nomad: filled(siNomad),
+  podman: filled(siPodman),
+  consul: filled(siConsul),
+  puppet: filled(siPuppet),
+  keycloak: filled(siKeycloak),
+  hubspot: filled(siHubspot),
+  redis: filled(siRedis),
+  docker: filled(siDocker),
+  kubernetes: filled(siKubernetes),
+  maven: filled(siApachemaven),
+  git: filled(siGit),
+  // hand-drawn
+  java: COFFEE,
+  oracle: DB,
+  sqlserver: DB,
+  postgresql: DB,
+  dynamodb: DB,
+  apachecamel: NODES,
+  awslambda: LAMBDA,
+  apigateway: CLOUD,
+  stepfunctions: CLOUD,
+  eventbridge: CLOUD,
+  secretsmanager: CLOUD,
+  parameterstore: CLOUD,
+  sns: CLOUD,
+  sqs: CLOUD,
+  cdk: CLOUD,
+  aws: CLOUD,
+  microservices: CUBES,
+  rest: BRACES,
+  restapis: BRACES,
+};
+
+// Aliases collapse variants onto a canonical key.
+const ALIASES: Record<string, string> = {
+  java8: 'java',
+  java21: 'java',
+  corejava: 'java',
+  hubspotapis: 'hubspot',
+  microsoftsqlserver: 'sqlserver',
+  amazondynamodb: 'dynamodb',
+  amazonapigateway: 'apigateway',
+};
+
+const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+const key = ALIASES[normalized] ?? normalized;
+const markup = ICONS[key];
+---
+
+{
+  markup && (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      class:list={['shrink-0', className]}
+      set:html={markup}
+    />
+  )
+}

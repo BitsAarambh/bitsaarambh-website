@@ -1,0 +1,183 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import { breadcrumbSchema } from '@/lib/jsonld';
+import { AUTHOR, SITE, WEB3FORMS_ACCESS_KEY } from '@/consts';
+
+const hasForm = WEB3FORMS_ACCESS_KEY.length > 0;
+const mailto = `mailto:${AUTHOR.email}?subject=${encodeURIComponent('Project enquiry via ' + SITE.name)}`;
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact/' },
+  ]),
+];
+
+const inputClass =
+  'mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm transition-colors focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const labelClass =
+  'block text-sm font-medium text-zinc-700 dark:text-zinc-300';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with BitsAarambh about a contract software-development engagement."
+  canonical="/contact"
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="Let's talk about your project"
+    description="Tell me what you're building and where you're stuck. I reply to every serious enquiry."
+  />
+
+  <section class="mx-auto max-w-xl px-4 pb-16 sm:px-6">
+    {
+      hasForm ? (
+        <form id="contact-form" class="space-y-5">
+          <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+          <input
+            type="hidden"
+            name="subject"
+            value={`New project enquiry via ${SITE.name}`}
+          />
+          <input type="hidden" name="from_name" value={SITE.name} />
+          {/* Honeypot anti-spam field — hidden from humans. */}
+          <input
+            type="checkbox"
+            name="botcheck"
+            class="hidden"
+            style="display:none"
+            tabindex="-1"
+            autocomplete="off"
+          />
+
+          <div>
+            <label for="name" class={labelClass}>
+              Name
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              class={inputClass}
+            />
+          </div>
+
+          <div>
+            <label for="email" class={labelClass}>
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              class={inputClass}
+            />
+          </div>
+
+          <div>
+            <label for="message" class={labelClass}>
+              What can I help with?
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              required
+              class={inputClass}
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="inline-flex w-full items-center justify-center rounded-lg bg-accent-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-60"
+          >
+            Send message
+          </button>
+
+          <p
+            id="form-status"
+            class="hidden text-sm"
+            role="status"
+            aria-live="polite"
+          />
+        </form>
+      ) : (
+        <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/40">
+          <p class="text-zinc-700 dark:text-zinc-300">
+            The fastest way to reach me is email — I read and reply to every
+            serious enquiry.
+          </p>
+          <a
+            href={mailto}
+            class="mt-4 inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700"
+          >
+            Email {AUTHOR.email}
+          </a>
+        </div>
+      )
+    }
+
+    <p class="mt-6 text-center text-sm text-zinc-500">
+      Prefer email? <a
+        href={mailto}
+        class="font-medium text-accent-700 hover:underline dark:text-accent-400"
+        >{AUTHOR.email}</a
+      >
+    </p>
+  </section>
+</BaseLayout>
+
+{
+  hasForm && (
+    <script>
+      const form = document.getElementById('contact-form') as HTMLFormElement | null;
+      const status = document.getElementById('form-status');
+      const btn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+
+      const setStatus = (message: string, ok: boolean) => {
+        if (!status) return;
+        status.textContent = message;
+        status.classList.remove('hidden');
+        status.classList.toggle('text-accent-700', ok);
+        status.classList.toggle('text-red-600', !ok);
+      };
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!btn) return;
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: new FormData(form),
+          });
+          const data = await res.json();
+          if (data.success) {
+            form.reset();
+            setStatus("Thanks — your message is on its way. I'll be in touch.", true);
+            btn.textContent = 'Sent';
+          } else {
+            throw new Error(data.message ?? 'Submission failed');
+          }
+        } catch {
+          setStatus(
+            'Something went wrong. Please email me directly instead.',
+            false
+          );
+          btn.disabled = false;
+          btn.textContent = 'Send message';
+        }
+      });
+    </script>
+  )
+}

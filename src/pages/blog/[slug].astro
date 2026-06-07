@@ -1,0 +1,118 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { articleSchema, breadcrumbSchema } from '@/lib/jsonld';
+import { formatDate, isoDate, tagSlug } from '@/lib/utils';
+import { SITE } from '@/consts';
+
+export const getStaticPaths = (async () => {
+  // Drafts are previewable in `astro dev` but never built for production.
+  const posts = await getCollection('blog', ({ data }) =>
+    import.meta.env.PROD ? data.draft !== true : true
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+
+const url = new URL(`/blog/${post.id}/`, SITE.url).toString();
+const ogImage = data.heroImage?.src ?? SITE.defaultOgImage;
+
+const jsonLd = [
+  articleSchema({
+    title: data.title,
+    description: data.description,
+    url,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: data.updatedDate?.toISOString(),
+    tags: data.tags,
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+    { name: data.title, path: `/blog/${post.id}/` },
+  ]),
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonical={data.canonicalUrl ?? `/blog/${post.id}/`}
+  image={ogImage}
+  type="article"
+  noindex={data.draft}
+  publishedTime={data.pubDate.toISOString()}
+  modifiedTime={data.updatedDate?.toISOString()}
+  tags={data.tags}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
+    <nav class="mb-6 text-sm text-zinc-500" aria-label="Breadcrumb">
+      <a href="/blog" class="hover:text-accent-700 dark:hover:text-accent-400"
+        >← All posts</a
+      >
+    </nav>
+
+    <header>
+      {data.draft && (
+        <p class="mb-3 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+          Draft
+        </p>
+      )}
+      <h1
+        class="text-3xl font-extrabold tracking-tight text-balance text-zinc-900 sm:text-4xl dark:text-zinc-50"
+      >
+        {data.title}
+      </h1>
+      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500">
+        <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
+        {
+          data.updatedDate && (
+            <span>· Updated {formatDate(data.updatedDate)}</span>
+          )
+        }
+      </div>
+      {
+        data.tags.length > 0 && (
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {data.tags.map((tag) => (
+              <li>
+                <a
+                  href={`/blog/tag/${tagSlug(tag)}/`}
+                  class="inline-block rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 hover:bg-accent-100 hover:text-accent-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-accent-900/40 dark:hover:text-accent-300"
+                >
+                  {tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    {
+      data.heroImage && (
+        <Image
+          src={data.heroImage}
+          alt=""
+          width={1200}
+          height={675}
+          class="mt-8 aspect-[16/9] w-full rounded-xl object-cover"
+          loading="eager"
+        />
+      )
+    }
+
+    <div class="prose-custom mt-10">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

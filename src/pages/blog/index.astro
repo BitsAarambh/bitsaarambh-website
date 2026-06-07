@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PostCard from '@/components/PostCard.astro';
+import { breadcrumbSchema } from '@/lib/jsonld';
+import { tagSlug } from '@/lib/utils';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// Unique tags across all posts, for the filter row.
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes on Java/Spring Boot, cloud architecture, DevOps, and shipping fast, reliable software."
+  canonical="/blog"
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Writing"
+    title="Blog"
+    description="Notes on backend architecture, cloud, DevOps, and building software that lasts."
+  />
+
+  {
+    tags.length > 0 && (
+      <div class="mx-auto max-w-5xl px-4 pb-8 sm:px-6">
+        <ul class="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <li>
+              <a
+                href={`/blog/tag/${tagSlug(tag)}/`}
+                class="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-accent-100 hover:text-accent-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-accent-900/40 dark:hover:text-accent-300"
+              >
+                {tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  <section class="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
+    {
+      posts.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-zinc-500">No posts yet — check back soon.</p>
+      )
+    }
+  </section>
+</BaseLayout>

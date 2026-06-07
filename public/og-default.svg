@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="BitsAarambh">
+  <rect width="1200" height="630" fill="#0a0a0a"/>
+  <rect x="80" y="76" width="48" height="48" rx="12" fill="#10b981"/>
+  <path d="M92 90l9 9-9 9" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="104" y1="110" x2="116" y2="110" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <text x="144" y="112" font-family="monospace" font-size="34" font-weight="700" fill="#fafafa">BitsAarambh</text>
+  <text x="80" y="330" font-family="sans-serif" font-size="64" font-weight="800" fill="#fafafa">Senior software</text>
+  <text x="80" y="410" font-family="sans-serif" font-size="64" font-weight="800" fill="#10b981">engineering &amp; contracting</text>
+  <text x="80" y="500" font-family="sans-serif" font-size="30" fill="#a1a1aa">Dhiraj Pandit · Java · Spring Boot · Microservices · AWS</text>
+</svg>
